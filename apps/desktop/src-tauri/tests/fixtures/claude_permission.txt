@@ -1,0 +1,14 @@
+⏺ I'll install the Stripe SDK.
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+
+   npm install stripe --no-audit --no-fund
+   Install the Stripe SDK
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for npm install commands in /private/tmp/demo-app
+   3. No, and tell Claude what to do differently (esc)
+
+ Esc to cancel · Tab to amend · ctrl+e to explain

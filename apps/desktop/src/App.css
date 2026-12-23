@@ -1,0 +1,13 @@
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Browser preview only: a stand-in desktop behind the overlay. */
+body.preview-backdrop {
+  background:
+    radial-gradient(120% 60% at 80% 0%, rgba(200, 210, 230, 0.55), transparent 60%),
+    radial-gradient(90% 50% at 20% 70%, rgba(214, 126, 120, 0.45), transparent 60%),
+    linear-gradient(180deg, #4f6585 0%, #2b3d5c 35%, #7a6b7e 62%, #2a2f45 100%);
+}

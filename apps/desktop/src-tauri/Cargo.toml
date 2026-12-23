@@ -1,0 +1,36 @@
+[package]
+name = "side-star"
+version = "0.3.0"
+description = "A Mac toolbar and inbox for your coding agents"
+authors = ["Yevhenii Zubov"]
+homepage = "https://lucianforseti.vercel.app"
+repository = "https://github.com/ugenyng/side-star"
+license = "MIT"
+publish = false
+edition = "2021"
+
+[lib]
+name = "side_star_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["macos-private-api", "tray-icon"] }
+tauri-plugin-opener = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+libc = "0.2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

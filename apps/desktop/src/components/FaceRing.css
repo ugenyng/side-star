@@ -1,0 +1,170 @@
+/* Bot faces (Grok Bot, Muse, OpenMausBot) with their state around them.
+   Needs you: an amber ring that calls. Done (an unread reply): a green dot. Quiet: dimmed.
+   Working: the light picked in Settings → Agents → Working light. */
+.app-face {
+  --ring-gap: 3.5px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  transition: opacity 0.35s ease, filter 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.app-face::before,
+.app-face::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--ring-gap) * -1);
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.app-face--idle { opacity: 0.5; filter: saturate(0.6); }
+.tb-agent:hover .app-face--idle { opacity: 0.85; filter: none; }
+
+.app-face--needs_you::before,
+.app-face--blocked::before {
+  opacity: 1;
+  border-color: rgb(255, 184, 48);
+  animation: app-ring-call 1.8s ease-out infinite;
+}
+
+.app-face--done::after {
+  inset: auto -1.5px -1.5px auto;
+  width: 6px;
+  height: 6px;
+  border: none;
+  opacity: 1;
+  background: #34c759;
+  box-shadow: 0 0 0 1.5px var(--surface);
+  animation: dot-pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+}
+
+/* ---- working lights ---- */
+
+/* Glow: a soft halo that breathes in the accent colour. */
+.app-face--working.ring-glow::before {
+  opacity: 1;
+  inset: -1px;
+  border: none;
+  animation: ring-glow 2.2s ease-in-out infinite;
+}
+
+/* Ripple: rings that drift out from the face and fade, like a drop in water. */
+.app-face--working.ring-ripple::before,
+.app-face--working.ring-ripple::after {
+  inset: -1px;
+  border-color: rgba(var(--accent), 0.85);
+  animation: ring-ripple 2.4s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+.app-face--working.ring-ripple::after { animation-delay: 1.2s; }
+
+/* Breathe: a steady ring and the face rising and settling together. */
+.app-face--working.ring-breathe { animation: face-breathe 2.8s ease-in-out infinite; }
+.app-face--working.ring-breathe::before {
+  border-color: rgb(var(--accent));
+  animation: ring-breathe 2.8s ease-in-out infinite;
+}
+
+/* Aurora: a soft gradient ring whose colours drift slowly round. */
+.app-face--working.ring-aurora::before {
+  opacity: 1;
+  border: none;
+  padding: 1.6px;
+  background: conic-gradient(from var(--ring-a, 0deg), rgb(var(--accent)), rgba(var(--g2, var(--accent)), 0.9), rgba(var(--accent), 0.15), rgb(var(--accent)));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: ring-aurora 4.5s linear infinite;
+}
+
+/* Halo: no ring, a soft light from behind the face that swells and fades. */
+.app-face--working.ring-halo::before {
+  inset: -45%;
+  z-index: -1;
+  border: none;
+  background: radial-gradient(circle, rgba(var(--accent), 0.75) 30%, rgba(var(--accent), 0.25) 52%, transparent 70%);
+  animation: ring-halo 2.6s ease-in-out infinite;
+}
+.app-face--working.ring-halo { isolation: isolate; }
+
+/* Badge: no ring, three small dots typing under the face. */
+.app-face--working.ring-badge::after {
+  opacity: 1;
+  inset: auto 50% -4px auto;
+  width: 3px;
+  height: 3px;
+  border: none;
+  transform: translateX(50%);
+  background: rgb(var(--accent));
+  box-shadow: -4.5px 0 rgb(var(--accent)), 4.5px 0 rgb(var(--accent));
+  animation: ring-badge 1.2s ease-in-out infinite;
+}
+
+/* Spin: the original arc circling the face. */
+.app-face--working.ring-spin { animation: face-bob 2.4s ease-in-out infinite; }
+.app-face--working.ring-spin::before {
+  opacity: 1;
+  border-top-color: rgb(var(--accent));
+  border-right-color: rgba(var(--accent), 0.35);
+  animation: app-ring-spin 1s linear infinite;
+}
+
+@property --ring-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes ring-glow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(var(--accent), 0.55), 0 0 4px 0 rgba(var(--accent), 0.35); }
+  50% { box-shadow: 0 0 0 1.5px rgba(var(--accent), 0.95), 0 0 10px 2px rgba(var(--accent), 0.55); }
+}
+@keyframes ring-ripple {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+@keyframes ring-breathe {
+  0%, 100% { opacity: 0.35; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+@keyframes face-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes ring-aurora { to { --ring-a: 360deg; } }
+@keyframes ring-halo {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+@keyframes ring-badge {
+  0%, 100% { opacity: 0.45; transform: translateX(50%) translateY(0); }
+  50% { opacity: 1; transform: translateX(50%) translateY(-1.5px); }
+}
+@keyframes app-ring-spin { to { transform: rotate(360deg); } }
+@keyframes app-ring-call {
+  0% { box-shadow: 0 0 0 0 rgba(255, 184, 48, 0.5); }
+  70%, 100% { box-shadow: 0 0 0 5px rgba(255, 184, 48, 0); }
+}
+@keyframes face-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1px) scale(1.04); }
+}
+
+/* Motion off keeps the light but stills it. */
+:root[data-motion="off"] .app-face,
+:root[data-motion="off"] .app-face::before,
+:root[data-motion="off"] .app-face::after {
+  animation-play-state: paused !important;
+}
+:root[data-motion="calm"] .app-face,
+:root[data-motion="calm"] .app-face::before,
+:root[data-motion="calm"] .app-face::after {
+  animation-duration: 4s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-face, .app-face::before, .app-face::after { animation: none !important; }
+  .app-face--working::before { opacity: 1; }
+}

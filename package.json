@@ -1,0 +1,19 @@
+{
+  "name": "side-star",
+  "private": true,
+  "version": "0.3.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run tauri -w desktop -- dev",
+    "build": "npm run tauri -w desktop -- build",
+    "desktop:web": "npm run dev -w desktop",
+    "test": "npm run build -w desktop && cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml"
+  },
+  "author": "Yevhenii Zubov (https://lucianforseti.vercel.app)",
+  "homepage": "https://lucianforseti.vercel.app",
+  "repository": "github:ugenyng/side-star",
+  "license": "MIT"
+}

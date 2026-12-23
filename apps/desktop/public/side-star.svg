@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="46 50 449 449"><defs>
+<linearGradient id="lime" x1=".27" x2=".6" y1=".05" y2=".96"><stop stop-color="#fffda8"/><stop offset=".36" stop-color="#eeff36"/><stop offset=".63" stop-color="#cfff00"/><stop offset="1" stop-color="#78be00"/></linearGradient>
+<radialGradient id="light" cx=".47" cy=".44" r=".53"><stop stop-color="#e8ff0b"/><stop offset=".66" stop-color="#e0ff00" stop-opacity=".48"/><stop offset="1" stop-color="#cdff00" stop-opacity="0"/></radialGradient>
+<linearGradient id="glass" x2=".23" y2="1"><stop stop-color="#075047"/><stop offset=".27" stop-color="#00372c"/><stop offset="1" stop-color="#00251f"/></linearGradient>
+<linearGradient id="rim" x2=".32" y2="1"><stop stop-color="#76cfbc"/><stop offset=".28" stop-color="#0c5849"/><stop offset="1" stop-color="#003832"/></linearGradient>
+<path id="body" d="M310 94C348 94 326 130 323 152C317 193 344 228 398 248C428 259 450 265 449 290C448 312 428 316 399 324C342 339 317 367 294 421C283 446 275 456 261 456C237 456 237 425 224 392C210 354 182 333 132 321C105 313 90 305 90 281C90 261 105 250 131 243C200 224 218 193 251 139C267 112 287 94 310 94Z"/>
+<clipPath id="trim"><use xlink:href="#body"/></clipPath>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="13"/></filter>
+</defs><rect x="47.5" y="51.5" width="446" height="446" rx="110" fill="url(#glass)" stroke="url(#rim)" stroke-width="3"/><g filter="url(#blur)" opacity=".52" transform="translate(0 18)"><use xlink:href="#body"/></g><use xlink:href="#body" fill="url(#lime)"/><use xlink:href="#body" fill="url(#light)"/>
+<g clip-path="url(#trim)"><g filter="url(#blur)" fill="none">
+<path d="M68 272Q190 233 213 208T276 116L326 79M341 208Q380 249 460 268" stroke="#fffddd" stroke-width="29" opacity=".81"/>
+<path d="M88 320Q169 296 226 391M282 462Q321 304 445 315M342 105Q307 141 330 196" stroke="#529f00" stroke-width="34" opacity=".84"/>
+<path d="M260 342L242 445" stroke="#ddff09" stroke-width="34" opacity=".73"/>
+</g></g><g fill="#0a100c" transform="rotate(-16 293 255)"><ellipse cx="271" cy="255" rx="14.4" ry="28"/><ellipse cx="316" cy="255" rx="13" ry="27"/></g><path fill="url(#lime)" d="M403 113Q408 103 414 114C423 134 426 135 444 144Q453 150 443 155C425 163 423 166 414 185Q408 196 402 184C394 167 390 164 373 155Q363 150 373 144C390 135 394 132 403 113Z"/></svg>

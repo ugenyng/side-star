@@ -1,0 +1,25 @@
+.agent-icon,
+.bot-face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  font-family: var(--font);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.agent-icon {
+  border-radius: 28%;
+  color: #10130f;
+  background: linear-gradient(160deg, color-mix(in srgb, rgb(var(--c)) 72%, white), rgb(var(--c)));
+}
+
+.app-face .agent-icon { border-radius: 50%; }
+
+.bot-face {
+  border-radius: 50%;
+  color: #fff;
+  background: radial-gradient(circle at 32% 24%, color-mix(in srgb, rgb(var(--c)) 62%, white), rgb(var(--c)) 55%, color-mix(in srgb, rgb(var(--c)) 74%, black));
+}

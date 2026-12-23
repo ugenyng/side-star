@@ -1,0 +1,86 @@
+:root {
+  --text: #f5f6f8;
+  --text-dim: rgba(245, 246, 248, 0.62);
+  --text-mute: rgba(245, 246, 248, 0.38);
+  --blue: #3b82f6;
+  --amber: #f59e0b;
+  --green: #34d399;
+  --green-soft: rgba(52, 211, 153, 0.16);
+  --green-border: rgba(52, 211, 153, 0.55);
+  --font: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --mono: "SF Mono", Menlo, Monaco, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: var(--font);
+  color: rgb(var(--fg));
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+/* ---- themes: --fg is an "r, g, b" triple so rules can pick their own alpha ---- */
+
+:root,
+:root[data-theme="graphite"] {
+  --fg: 255, 255, 255;
+  --surface: #161618;
+  --notch: #000;
+  --button: linear-gradient(180deg, #48484c, #2a2a2d 55%, #232326);
+  --accent: 10, 132, 255;
+  /* Text on a solid accent. */
+  --on-accent: #fff;
+  --ui-scale: 1;
+  color-scheme: dark;
+}
+
+:root[data-theme="midnight"] {
+  --surface: #050506;
+  --notch: #000;
+  --button: linear-gradient(180deg, #1f1f22, #0b0b0c 60%, #050506);
+}
+
+:root[data-theme="light"] {
+  --fg: 24, 24, 28;
+  --surface: #f6f6f8;
+  --notch: #f1f1f3;
+  --button: linear-gradient(180deg, #ffffff, #efeff2 60%, #e6e6ea);
+  color-scheme: light;
+}
+
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important;
+}

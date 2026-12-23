@@ -1,0 +1,100 @@
+.toast {
+  display: inline-flex;
+  max-width: 380px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px rgba(var(--fg), 0.1),
+    0 14px 34px -10px rgba(0, 0, 0, 0.7);
+  font-size: 12px;
+  color: rgba(var(--fg), 0.7);
+  animation: toast-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+
+.toast__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast__text strong {
+  font-weight: 500;
+  color: rgb(var(--fg));
+}
+
+.toast__check {
+  flex-shrink: 0;
+  color: #33d499;
+}
+
+.toast__dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ff6b6b;
+}
+
+.toast--error {
+  max-width: 380px;
+  border-radius: 14px;
+}
+
+.toast--error .toast__text {
+  white-space: normal;
+}
+
+.toast__ring {
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+
+.toast__ring circle {
+  fill: none;
+  stroke: rgba(var(--fg), 0.18);
+  stroke-width: 2;
+}
+
+.toast__ring .toast__ring-fill {
+  stroke: rgb(var(--accent));
+  stroke-linecap: round;
+  stroke-dasharray: 34.6;
+  stroke-dashoffset: 0;
+  animation: ring-drain linear forwards;
+}
+
+@keyframes ring-drain {
+  to {
+    stroke-dashoffset: 34.6;
+  }
+}
+
+.toast__undo {
+  margin-left: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgb(var(--fg));
+}
+
+.toast__undo kbd {
+  font: inherit;
+  font-size: 9.5px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(var(--fg), 0.12);
+  color: rgba(var(--fg), 0.7);
+}

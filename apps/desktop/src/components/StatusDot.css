@@ -1,0 +1,438 @@
+.status-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* ---- settled states ---- */
+
+.status-dot__fill {
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  background: rgba(var(--fg), 0.32);
+}
+
+.status-dot__fill--needs_you {
+  background: #ff6a55;
+  animation:
+    dot-pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.5),
+    dot-halo 1.8s ease-out 0.4s infinite;
+}
+
+.status-dot__fill--done {
+  background: #34c759;
+  animation: dot-pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+}
+
+@keyframes dot-pop {
+  0% {
+    transform: scale(0.3);
+  }
+}
+
+@keyframes dot-halo {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 106, 85, 0.6);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 5px rgba(255, 106, 85, 0);
+  }
+}
+
+/* ---- working: five ways to say "busy" ---- */
+
+.spin {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  will-change: transform, opacity;
+}
+
+.spin > span {
+  position: absolute;
+  border-radius: 50%;
+}
+
+/* Ring: the classic spinner. */
+.spin--ring {
+  border: 2px solid rgba(var(--fg), 0.18);
+  border-top-color: rgb(var(--accent));
+  animation: spin 0.9s linear infinite;
+}
+
+/* Comet: a fading tail chasing its head. */
+.spin--comet {
+  background: conic-gradient(from 0deg, rgba(var(--accent), 0) 0deg, rgba(var(--accent), 0.15) 90deg, rgb(var(--accent)) 340deg, rgba(var(--accent), 0) 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.2px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.2px), #000 calc(100% - 2px));
+  animation: spin 0.8s linear infinite;
+}
+
+.spin--comet > span {
+  display: none;
+}
+
+/* Orbit: a small moon circling a faint track. */
+.spin--orbit {
+  box-shadow: inset 0 0 0 1.5px rgba(var(--fg), 0.16);
+  animation: spin 1.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.spin--orbit > span {
+  top: -1px;
+  left: 50%;
+  width: 36%;
+  height: 36%;
+  transform: translateX(-50%);
+  background: rgb(var(--accent));
+  box-shadow: 0 0 6px rgba(var(--accent), 0.8);
+}
+
+/* Pulse: a steady dot sending out ripples. */
+.spin--pulse > span {
+  inset: 22%;
+  background: rgb(var(--accent));
+}
+
+.spin--pulse::before,
+.spin--pulse::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  border: 1.5px solid rgb(var(--accent));
+  animation: ripple 1.6s ease-out infinite;
+}
+
+.spin--pulse::after {
+  animation-delay: 0.8s;
+}
+
+/* Breathe: a soft glow growing and fading. */
+.spin--breathe > span {
+  inset: 12%;
+  background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, 0.55), rgb(var(--accent)) 60%);
+  animation: breathe 1.7s ease-in-out infinite;
+}
+
+/* Sphere: a glass pearl with liquid light drifting inside, like an assistant thinking.
+   Sizes are in em (1em = the dot's size) so it reads the same at 13px and at 64px. */
+.spin--sphere {
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 65%, rgba(var(--accent), 0.7), rgb(8, 10, 22) 85%);
+  box-shadow: 0 0 0.35em rgba(var(--accent), 0.55);
+  animation: sphere-glow 2.8s ease-in-out infinite;
+}
+
+.spin--sphere > span {
+  border-radius: 50%;
+}
+
+/* two drifting blobs of colour, turning at different speeds */
+.spin--sphere > span:nth-child(1),
+.spin--sphere > span:nth-child(2) {
+  inset: 0;
+  /* WebKit skips the parent's round clip while these layers animate */
+  clip-path: circle(50%);
+}
+
+.spin--sphere > span:nth-child(1)::before,
+.spin--sphere > span:nth-child(2)::before {
+  content: "";
+  position: absolute;
+  width: 70%;
+  height: 60%;
+  border-radius: 50%;
+  filter: blur(0.14em);
+}
+
+.spin--sphere > span:nth-child(1) {
+  animation: spin 2.6s linear infinite;
+}
+
+.spin--sphere > span:nth-child(1)::before {
+  top: -5%;
+  left: 25%;
+  background: rgb(var(--accent));
+  filter: blur(0.14em) saturate(1.6) brightness(1.3);
+}
+
+.spin--sphere > span:nth-child(2) {
+  animation: spin 4.1s linear infinite reverse;
+}
+
+.spin--sphere > span:nth-child(2)::before {
+  bottom: -2%;
+  left: 0;
+  background: rgb(var(--accent));
+  filter: blur(0.16em) hue-rotate(75deg) saturate(1.8);
+  mix-blend-mode: screen;
+}
+
+/* a breathing white core */
+.spin--sphere > span:nth-child(3) {
+  inset: 22%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 68%);
+  mix-blend-mode: screen;
+  animation: sphere-core 1.9s ease-in-out infinite;
+}
+
+/* glass highlight and rim */
+.spin--sphere > span:nth-child(4) {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 40% 26% at 36% 22%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(circle at 50% 50%, transparent 62%, rgba(255, 255, 255, 0.12) 72%, transparent 76%);
+  box-shadow:
+    inset 0 0 0 0.03em rgba(255, 255, 255, 0.3),
+    inset 0 -0.12em 0.18em rgba(0, 0, 0, 0.45);
+}
+
+@keyframes sphere-glow {
+  0%,
+  100% {
+    transform: scale(0.94);
+    box-shadow: 0 0 0.25em rgba(var(--accent), 0.4);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 0.6em rgba(var(--accent), 0.8);
+  }
+}
+
+@keyframes sphere-core {
+  0%,
+  100% {
+    transform: scale(0.5);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+}
+
+/* Orbs: three glowing drops of colour circling and merging. */
+.spin--orbs {
+  filter: saturate(1.2);
+}
+
+.spin--orbs > span {
+  top: 50%;
+  left: 50%;
+  width: 58%;
+  height: 58%;
+  margin: -29% 0 0 -29%;
+  background: rgb(var(--accent));
+  filter: blur(0.07em);
+  mix-blend-mode: screen;
+  animation: orbs 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  animation-delay: calc(var(--k) * -0.6s);
+}
+
+.spin--orbs > span:nth-child(2) {
+  filter: blur(0.07em) hue-rotate(60deg);
+}
+
+.spin--orbs > span:nth-child(3) {
+  background: rgba(255, 255, 255, 0.85);
+  width: 40%;
+  height: 40%;
+  margin: -20% 0 0 -20%;
+}
+
+@keyframes orbs {
+  0% {
+    transform: rotate(0deg) translateX(26%) scale(0.9);
+  }
+  50% {
+    transform: rotate(180deg) translateX(8%) scale(1.1);
+  }
+  100% {
+    transform: rotate(360deg) translateX(26%) scale(0.9);
+  }
+}
+
+/* Pixel: a 3x3 grid lit by a sweeping diagonal wave. */
+.spin--pixel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12%;
+  padding: 6%;
+  border-radius: 0;
+}
+
+.spin--pixel > span {
+  position: static;
+  border-radius: 1px;
+  background: rgb(var(--accent));
+  animation: pixel 1.2s ease-in-out infinite;
+  animation-delay: calc(var(--d) * 0.12s);
+}
+
+@keyframes pixel {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: scale(0.75);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 3px rgba(var(--accent), 0.9);
+  }
+}
+
+/* Bars: a tiny equaliser. */
+.spin--bars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10%;
+  border-radius: 0;
+}
+
+.spin--bars > span {
+  position: static;
+  width: 15%;
+  height: 100%;
+  border-radius: 2px;
+  background: rgb(var(--accent));
+  transform-origin: 50% 50%;
+  animation: bars 0.9s ease-in-out infinite;
+  animation-delay: calc(var(--k) * -0.22s);
+}
+
+@keyframes bars {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* Aura: two rings of shifting colour crossing over, with a soft glow. */
+.spin--aura {
+  filter: drop-shadow(0 0 0.12em rgb(var(--accent)));
+}
+
+.spin--aura > span {
+  inset: 0;
+  background: conic-gradient(from 0deg, rgb(var(--accent)), rgba(var(--accent), 0) 55%, rgb(var(--accent)));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 0.17em), #000 calc(100% - 0.15em));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 0.17em), #000 calc(100% - 0.15em));
+  animation: spin 1.1s linear infinite;
+}
+
+.spin--aura > span:nth-child(2) {
+  inset: 14%;
+  filter: hue-rotate(70deg) saturate(1.6);
+  animation: spin 1.7s linear infinite reverse;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(0.72);
+    opacity: 0.7;
+    box-shadow: 0 0 0 0 rgba(var(--accent), 0);
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+    box-shadow: 0 0 8px 1px rgba(var(--accent), 0.6);
+  }
+}
+
+/* Calm motion: everything slower, no attention halo. */
+:root[data-motion="calm"] .spin,
+:root[data-motion="calm"] .spin > span,
+:root[data-motion="calm"] .spin::before,
+:root[data-motion="calm"] .spin::after {
+  animation-duration: 2.2s;
+}
+
+:root[data-motion="calm"] .status-dot__fill--needs_you {
+  animation: dot-pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+}
+
+/* Rest styles retain their own geometry, with slower motion and warm colour. */
+.spin--rest { --accent: 255, 184, 48; }
+.spin--rest,
+.spin--rest > span,
+.spin--rest::before,
+.spin--rest::after { animation-duration: 8s !important; }
+.spin--rest > span:nth-child(2) { animation-duration: 12s !important; }
+
+.spin--rest-idle {
+  opacity: 0.55;
+  filter: saturate(0.6);
+}
+
+@keyframes rest-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0.15em rgba(var(--accent), 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0.45em rgba(var(--accent), 0.6);
+  }
+}
+
+/* Four spherical finishes, readable even in the folded toolbar. */
+.spin--pearl {
+  background: radial-gradient(circle at 30% 24%, #fff 0%, rgba(255,255,255,.8) 9%, rgb(var(--accent)) 42%, #101827 100%);
+  box-shadow: inset -.08em -.1em .18em #0005, 0 0 .2em rgba(var(--accent), .35);
+  animation: sphere-glow 3.5s ease-in-out infinite;
+}
+.spin--aurora {
+  overflow: hidden;
+  background: radial-gradient(circle at 30% 25%, #ffffffaa, transparent 35%), #111827;
+  box-shadow: inset 0 0 0 .035em #ffffff70, 0 0 .3em rgba(var(--accent), .5);
+}
+.spin--aurora > span {
+  inset: 5%;
+  background: conic-gradient(rgb(var(--accent)), #71f0ce, #b09aff, rgb(var(--accent)));
+  filter: blur(.12em);
+  animation: spin 4s linear infinite;
+}
+.spin--eclipse {
+  background: radial-gradient(circle at 38% 35%, #313749, #080b14 70%);
+  box-shadow: inset -.09em -.04em .06em rgb(var(--accent)), .06em .02em .18em rgba(var(--accent), .7);
+  animation: eclipse-glow 3s ease-in-out infinite;
+}
+@keyframes eclipse-glow { 50% { filter: brightness(1.5); } }
+.spin--nova {
+  background: radial-gradient(circle, #fff 0%, #fff9 12%, rgb(var(--accent)) 35%, rgba(var(--accent), .15) 68%, transparent 72%);
+  animation: sphere-core 2.7s ease-in-out infinite;
+}
+.spin--nova > span {
+  inset: 8%;
+  border: .035em solid rgba(var(--accent), .7);
+  box-shadow: 0 0 .16em rgba(var(--accent), .5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-dot *, .status-dot *::before, .status-dot *::after { animation: none !important; }
+}

@@ -1,0 +1,968 @@
+.toolbar {
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --bounce: cubic-bezier(0.3, 1.35, 0.5, 1);
+  position: absolute;
+  top: var(--tab-y, 50%);
+  right: 0;
+  z-index: 50;
+  zoom: var(--ui-scale);
+  transform: translateY(-50%);
+}
+
+:root[data-anchor="top"] .toolbar {
+  top: var(--tab-y, 24%);
+}
+
+:root[data-anchor="bottom"] .toolbar {
+  top: var(--tab-y, 76%);
+}
+
+/* Dragging the tab along the edge. */
+.toolbar.is-dragging,
+.toolbar.is-dragging * {
+  cursor: grabbing !important;
+}
+
+.toolbar.is-dragging .toolbar__column {
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.45));
+}
+
+.toolbar.is-dragging .tb-tip {
+  display: none;
+}
+
+/* ---- folded: the tab on the screen edge ---- */
+
+.notch {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 25px;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(-50%);
+  transform-origin: 100% 50%;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.42));
+  will-change: transform, opacity;
+  /* Coming back: wait for the column to leave first. */
+  transition:
+    opacity 0.22s ease 0.14s,
+    transform 0.42s var(--bounce) 0.1s;
+  cursor: pointer;
+}
+
+.notch.is-hidden {
+  opacity: 0;
+  transform: translateY(-50%) translateX(14px) scaleY(0.82);
+  pointer-events: none;
+  transition:
+    opacity 0.14s ease,
+    transform 0.22s var(--spring);
+}
+
+.notch__cap {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+  fill: var(--notch);
+}
+
+.notch__mid {
+  display: block;
+  height: var(--mid);
+  margin: -0.5px 0;
+  background: var(--notch);
+  transition: height 0.38s var(--spring);
+}
+
+.notch__dots {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding-left: 2px;
+  transform: translateY(-50%);
+}
+
+.notch__mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  animation: mark-in 0.5s var(--bounce);
+}
+
+/* A face leaving the tab slides back into the edge before it is removed. */
+.notch__mark.is-leaving {
+  animation: mark-out 0.3s cubic-bezier(0.4, 0, 0.7, 0.2) forwards;
+}
+
+.notch__count {
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 10px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(var(--fg), 0.62);
+}
+
+@keyframes mark-in {
+  0% {
+    opacity: 0;
+    transform: translateX(14px) scale(0.45);
+    filter: blur(3px);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes mark-out {
+  to {
+    opacity: 0;
+    transform: translateX(14px) scale(0.5);
+    filter: blur(2px);
+  }
+}
+
+/* ---- unfolded: the column of round controls ---- */
+
+.toolbar__column {
+  position: relative;
+  margin-right: 14px;
+  width: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+/* Each control slides in a beat after the one above it, and all leave together. */
+.toolbar__column > :not(.toolbar__panels) {
+  opacity: 0;
+  transform: translateX(22px) scale(0.86);
+  will-change: transform, opacity;
+  transition:
+    opacity 0.12s ease,
+    transform 0.2s var(--spring);
+}
+
+.toolbar.is-expanded .toolbar__column {
+  pointer-events: auto;
+}
+
+.toolbar.is-expanded .toolbar__column > :not(.toolbar__panels) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.2s ease calc(var(--i, 0) * 32ms),
+    transform 0.46s var(--bounce) calc(var(--i, 0) * 32ms);
+}
+
+.tb-round,
+.tb-pill {
+  background: var(--button);
+  color: rgba(var(--fg), 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--fg), 0.2),
+    inset 0 0 0 1px rgba(var(--fg), 0.08),
+    0 8px 22px rgba(0, 0, 0, 0.5);
+}
+
+.tb-round {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: box-shadow 0.2s, filter 0.2s;
+}
+
+.tb-round:hover,
+.tb-round.is-on {
+  filter: brightness(1.18);
+}
+
+.tb-round.is-on {
+  box-shadow:
+    inset 0 1px 0 rgba(var(--fg), 0.25),
+    inset 0 0 0 1px rgba(var(--fg), 0.22),
+    0 8px 22px rgba(0, 0, 0, 0.5);
+}
+
+.tb-badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #ffc75c;
+  color: #1c1405;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.55);
+  animation: badge-pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+@keyframes badge-pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+.tb-pill {
+  width: 34px;
+  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tb-pill--agents {
+  padding: 5px 0;
+  gap: 0;
+}
+
+.tb-agent {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+}
+
+/* The agent whose chat is on the card: a soft lit slot, and a tick pointing at the card. */
+.tb-agent::before,
+.tb-agent::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    transform 0.28s var(--spring);
+}
+
+.tb-agent::before {
+  inset: 0 5px;
+  border-radius: 999px;
+  background: rgba(var(--accent), 0.2);
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--accent), 0.55),
+    0 0 12px rgba(var(--accent), 0.35);
+  transform: scale(0.6);
+}
+
+.tb-agent::after {
+  left: -1px;
+  top: 50%;
+  width: 3px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 0 3px 3px 0;
+  background: rgb(var(--accent));
+  box-shadow: 0 0 8px rgba(var(--accent), 0.8);
+  transform: scaleY(0);
+}
+
+:root[data-side="left"] .tb-agent::after {
+  left: auto;
+  right: -1px;
+  border-radius: 3px 0 0 3px;
+}
+
+.tb-agent.is-selected::before {
+  opacity: 1;
+  transform: none;
+}
+
+.tb-agent.is-selected::after {
+  opacity: 1;
+  transform: none;
+}
+
+.tb-agent > :not(.tb-tip) {
+  position: relative;
+}
+
+.tb-agent--more {
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(var(--fg), 0.55);
+  transition: color 0.15s;
+}
+
+.tb-agent--more:hover {
+  color: rgb(var(--fg));
+}
+
+.tb-pill--tools {
+  padding: 8px 0;
+  gap: 4px;
+}
+
+.tb-tool {
+  position: relative;
+  width: 34px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  color: rgba(var(--fg), 0.9);
+  transition: color 0.15s, transform 0.15s;
+}
+
+.tb-tool:hover,
+.tb-tool.is-on {
+  color: rgb(var(--fg));
+  transform: scale(1.08);
+}
+
+/* hover label, to the left of the column */
+.tb-tip {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translate(6px, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px rgba(var(--fg), 0.1),
+    0 12px 30px -8px rgba(0, 0, 0, 0.7);
+  white-space: nowrap;
+  text-align: left;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.14s ease,
+    transform 0.18s ease;
+}
+
+.tb-tip strong {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: rgb(var(--fg));
+}
+
+.tb-tip span {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10.5px;
+  line-height: 14px;
+  color: rgba(var(--fg), 0.5);
+}
+
+.tb-tip--agent {
+  gap: 2px;
+  padding: 8px 11px;
+}
+
+.tb-tip__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tb-tip span.tb-tip__state {
+  color: rgba(var(--fg), 0.72);
+}
+
+.tb-tip__state::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgb(255, 184, 48);
+}
+
+.tb-tip__state--working::before {
+  background: rgb(var(--accent));
+  animation: tip-live 1.4s ease-in-out infinite;
+}
+
+.tb-tip__state--needs_you::before,
+.tb-tip__state--blocked::before {
+  background: #ff6a55;
+}
+
+.tb-tip__state--idle::before,
+.tb-tip__state--unknown::before {
+  opacity: 0.5;
+}
+
+@keyframes tip-live {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+
+/* what it is doing right now: the line worth reading */
+.tb-tip span.tb-tip__doing {
+  margin: 2px 0 1px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 10.5px;
+  color: rgba(var(--fg), 0.9);
+  background: rgba(var(--accent), 0.13);
+}
+
+.tb-agent:hover .tb-tip,
+.tb-tool:hover .tb-tip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* A tip with a Stop button takes the pointer; the bridge keeps it open across the gap. */
+.tb-agent:hover .tb-tip--live {
+  pointer-events: auto;
+}
+
+.tb-tip--live::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: 12px;
+}
+
+:root[data-side="left"] .tb-tip--live::after {
+  left: auto;
+  right: 100%;
+}
+
+.tb-tip span.tb-stop {
+  margin-top: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 8px;
+  border-radius: 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #ff8a78;
+  background: rgba(255, 106, 85, 0.13);
+  box-shadow: inset 0 0 0 1px rgba(255, 106, 85, 0.3);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    transform 0.12s;
+}
+
+.tb-tip span.tb-stop:hover {
+  background: rgba(255, 106, 85, 0.24);
+}
+
+.tb-tip span.tb-stop:active {
+  transform: scale(0.95);
+}
+
+.toolbar__column:has(.toolbar__panels > *) .tb-tip {
+  display: none;
+}
+
+.tb-more {
+  position: relative;
+}
+
+.tb-menu {
+  position: absolute;
+  right: calc(100% + 10px);
+  bottom: 0;
+  min-width: 210px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px rgba(var(--fg), 0.1),
+    0 24px 60px -14px rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  animation: pop-in 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  transform-origin: 100% 100%;
+}
+
+.tb-menu button {
+  padding: 7px 10px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 12.5px;
+  color: rgba(var(--fg), 0.9);
+}
+
+.tb-menu button:hover {
+  background: rgba(var(--fg), 0.08);
+}
+
+.tb-menu__sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: rgba(var(--fg), 0.08);
+}
+
+/* card, Talk and toasts hang off the column's top-left */
+.toolbar__panels {
+  position: absolute;
+  top: 0;
+  right: 48px;
+  width: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toolbar__panels > * {
+  pointer-events: auto;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px) scale(0.96);
+  }
+}
+
+/* ---- left side: the same toolbar, mirrored ---- */
+
+:root[data-side="left"] .toolbar {
+  right: auto;
+  left: 0;
+}
+
+:root[data-side="left"] .notch {
+  right: auto;
+  left: 0;
+  transform-origin: 0 50%;
+}
+
+:root[data-side="left"] .notch__cap,
+:root[data-side="left"] .notch__mid {
+  transform: scaleX(-1);
+}
+
+:root[data-side="left"] .notch__dots {
+  padding-left: 0;
+  padding-right: 2px;
+}
+
+:root[data-side="left"] .notch.is-hidden {
+  transform: translateY(-50%) translateX(-14px) scaleY(0.82);
+}
+
+:root[data-side="left"] .toolbar__column {
+  margin-right: 0;
+  margin-left: 14px;
+}
+
+:root[data-side="left"] .toolbar__column > :not(.toolbar__panels) {
+  transform: translateX(-22px) scale(0.86);
+}
+
+:root[data-side="left"] .toolbar.is-expanded .toolbar__column > :not(.toolbar__panels) {
+  transform: none;
+}
+
+:root[data-side="left"] .toolbar__panels {
+  right: auto;
+  left: 48px;
+  align-items: flex-start;
+}
+
+:root[data-side="left"] .tb-tip,
+:root[data-side="left"] .tb-menu {
+  right: auto;
+  left: calc(100% + 10px);
+}
+
+:root[data-side="left"] .tb-tip {
+  transform: translate(-6px, -50%);
+}
+
+:root[data-side="left"] .tb-badge {
+  right: auto;
+  left: -6px;
+}
+
+:root[data-anchor="bottom"] .toolbar__panels {
+  top: auto;
+  bottom: 0;
+  justify-content: flex-end;
+}
+
+:root[data-theme="light"] .notch {
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.18));
+}
+
+/* Pointer light: a soft glow inside each button and a brighter rim where the pointer is. */
+.tb-pill {
+  position: relative;
+}
+
+.tb-round::before,
+.tb-pill::before,
+.tb-round::after,
+.tb-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  mix-blend-mode: screen;
+}
+
+/* The orb: a bright core and halo at the head, smaller and fainter spots trailing behind. */
+.tb-round::before,
+.tb-pill::before {
+  background:
+    radial-gradient(circle calc(13px * var(--glow-s, 1)) at var(--x0) var(--y0), rgba(255, 255, 255, 0.22), rgba(var(--g1), 0.2) 50%, transparent),
+    radial-gradient(circle calc(34px * var(--glow-s, 1)) at var(--x0) var(--y0), rgba(var(--g1), 0.14), rgba(var(--g1), 0.05) 55%, transparent),
+    radial-gradient(circle calc(16px * var(--glow-s, 1)) at var(--x1) var(--y1), rgba(var(--g1), 0.13), transparent),
+    radial-gradient(circle calc(15px * var(--glow-s, 1)) at var(--x2) var(--y2), rgba(var(--g2), 0.11), transparent),
+    radial-gradient(circle calc(14px * var(--glow-s, 1)) at var(--x3) var(--y3), rgba(var(--g2), 0.08), transparent),
+    radial-gradient(circle calc(13px * var(--glow-s, 1)) at var(--x4) var(--y4), rgba(var(--g2), 0.06), transparent),
+    radial-gradient(circle calc(12px * var(--glow-s, 1)) at var(--x5) var(--y5), rgba(var(--g2), 0.04), transparent);
+  filter: blur(5px);
+}
+
+.tb-round::after,
+.tb-pill::after {
+  padding: 1px;
+  background: radial-gradient(
+    circle 40px at var(--x0) var(--y0),
+    rgba(var(--g1), 0.45),
+    rgba(var(--g2), 0.18) 50%,
+    transparent
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.toolbar__column.is-lit .tb-round::after,
+.toolbar__column.is-lit .tb-pill::after {
+  opacity: min(1, var(--glow-a, 1));
+  transition-duration: 0.5s;
+}
+
+.toolbar__column.is-lit .tb-round::before,
+.toolbar__column.is-lit .tb-pill::before {
+  opacity: 1;
+  filter: blur(5px) brightness(var(--glow-a, 1));
+  transition-duration: 0.5s;
+}
+
+:root[data-theme="light"] .tb-round::before,
+:root[data-theme="light"] .tb-pill::before,
+:root[data-theme="light"] .tb-round::after,
+:root[data-theme="light"] .tb-pill::after {
+  mix-blend-mode: normal;
+}
+
+:root[data-glow="off"] .tb-round::before,
+:root[data-glow="off"] .tb-pill::before,
+:root[data-glow="off"] .tb-round::after,
+:root[data-glow="off"] .tb-pill::after {
+  display: none;
+}
+
+/* Finished: the tab flashes and throws a ring and sparks into the screen. */
+.tb-burst {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  right: var(--burst-x, 6px);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.tb-burst::before {
+  content: "";
+  position: absolute;
+  left: -50px;
+  top: -50px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px rgba(var(--burst), 0.9),
+    0 0 22px 4px rgba(var(--burst), 0.55),
+    inset 0 0 18px rgba(var(--burst), 0.45);
+  animation: burst-ring 0.9s cubic-bezier(0.15, 0.8, 0.3, 1) forwards;
+}
+
+.tb-burst i {
+  position: absolute;
+  left: -3.5px;
+  top: -3.5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(var(--burst));
+  box-shadow: 0 0 10px 2px rgba(var(--burst), 0.8);
+  animation: burst-spark 1s cubic-bezier(0.1, 0.75, 0.25, 1) forwards;
+  animation-delay: var(--d);
+  opacity: 0;
+}
+
+@keyframes burst-ring {
+  from {
+    transform: scale(0.15);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes burst-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(0) scale(1);
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(calc(-1 * var(--r))) scale(0.3);
+  }
+}
+
+.notch.is-burst .notch__dots {
+  animation: burst-dots 0.7s var(--bounce);
+}
+
+@keyframes burst-dots {
+  40% {
+    transform: scale(1.25);
+    filter: brightness(1.6);
+  }
+}
+
+:root[data-side="left"] .tb-burst {
+  right: auto;
+  left: var(--burst-x, 6px);
+  transform: scaleX(-1);
+}
+
+:root[data-motion="off"] .tb-burst {
+  display: none;
+}
+
+.tb-tip span.tb-tip__role {
+  font-size: 10px;
+  color: rgba(var(--fg), 0.45);
+}
+
+/* Side jobs a bot opened: a smaller dot with a thin ring, so the main chats stand out */
+.tb-agent.is-side > .status-dot {
+  transform: scale(0.72);
+  outline: 1px solid rgba(var(--fg), 0.28);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+/* A Grok Bot bot with a photo. */
+.grok-face { display: block; flex: none; border-radius: 50%; object-fit: cover; }
+
+/* A group chat: two or three members huddled. */
+.grok-group { position: relative; display: block; }
+.grok-group > * { position: absolute; }
+.grok-group--1 > :nth-child(1) { inset: 0; margin: auto; }
+.grok-group--2 > :nth-child(1) { left: 0; top: 0; }
+.grok-group--2 > :nth-child(2) { right: 0; bottom: 0; }
+.grok-group--3 > :nth-child(1) { left: 0; top: 0; }
+.grok-group--3 > :nth-child(2) { right: 0; top: 0; }
+.grok-group--3 > :nth-child(3) { left: 0; right: 0; bottom: 0; margin: 0 auto; }
+
+/* More busy bots than faces. */
+.tb-app-more,
+.notch__more {
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgba(var(--fg), 0.62);
+}
+
+.tb-pill--apps .tb-tip__state--needs_you::before { background: rgb(255, 184, 48); }
+.tb-pill--apps .tb-tip__state--done::before { background: #34c759; }
+
+/* Its own pill between the inbox button and the agents: Grok Bot and Muse. */
+.tb-pill--apps { padding: 6px 0; gap: 4px; }
+.tb-pill--apps .tb-agent.has-face { height: 28px; }
+.tb-pill--apps .tb-app-more { height: 18px; }
+
+/* OpenMausBot main chats: the bot's photo. */
+.omb-face { display: block; flex: none; border-radius: 50%; object-fit: cover; }
+.notch__mark .app-face { margin: 3px 0; --ring-gap: 2.5px; }
+.tb-agent.has-face { height: 32px; }
+
+/* ---------- usage: plan limits as rings ---------- */
+.tb-pill--usage {
+  position: relative;
+  padding: 4px 0;
+  gap: 3px;
+}
+
+.usage-ring {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+
+.usage-ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.usage-ring__track,
+.usage-ring__arc {
+  fill: none;
+  stroke-width: 2.2;
+}
+
+.usage-ring__track {
+  stroke: rgba(var(--fg), 0.1);
+}
+
+.usage-ring__arc {
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s;
+}
+
+.usage-ring__arc--low {
+  stroke: #34c77b;
+}
+.usage-ring__arc--mid {
+  stroke: #ffb830;
+}
+.usage-ring__arc--high {
+  stroke: #ff5a4f;
+}
+
+.usage-ring__logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.tb-pill--usage:hover .usage-tip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.tb-tip.usage-tip {
+  width: max-content;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+
+.tb-tip span.usage-tip__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: none;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  color: rgb(var(--fg));
+}
+
+.tb-tip span.usage-tip__source {
+  display: grid;
+  grid-template-columns: minmax(52px, auto) 110px 34px minmax(74px, auto);
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 5px;
+  max-width: none;
+  overflow: visible;
+}
+
+.tb-tip span.usage-tip__name {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(var(--fg));
+}
+
+.usage-tip__row {
+  display: contents;
+}
+
+.tb-tip span.usage-tip__label,
+.tb-tip span.usage-tip__reset {
+  max-width: none;
+  overflow: visible;
+  white-space: nowrap;
+  font-size: 11px;
+  color: rgba(var(--fg), 0.45);
+}
+
+.tb-tip span.usage-tip__bar {
+  position: relative;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(var(--fg), 0.1);
+}
+
+.usage-tip__bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.usage-tip__fill--low {
+  background: rgba(var(--fg), 0.85);
+}
+.usage-tip__fill--mid {
+  background: #ffb830;
+}
+.usage-tip__fill--high {
+  background: #ff5a4f;
+}
+
+.tb-tip span.usage-tip__pct {
+  min-width: 34px;
+  text-align: right;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--fg));
+}
