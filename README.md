@@ -148,6 +148,10 @@ npm test              # builds the interface, then runs the Rust tests
 
 Hooks can be turned on only in a built app, not with `npm run dev`.
 
+## History
+
+Side Star has been in development since October 2026. The public repository starts from a clean copy made in December 2026, so earlier commits are not here.
+
 ## Licence
 
 [MIT](LICENSE) © 2026 [Yevhenii Zubov](https://lucianforseti.vercel.app). Icons and libraries by others are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
